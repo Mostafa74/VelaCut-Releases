@@ -111,8 +111,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p parts meta
-          gh release download "${TAG}" --pattern "${EXE}.7z.00*" --dir parts
-          gh release download "${TAG}" --pattern "latest.yml" --dir meta
+          # --repo is required: the runner has no checkout, so gh cannot
+          # resolve the repo from git (it fails with "not a git repository").
+          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" --pattern "${EXE}.7z.00*" --dir parts
+          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" --pattern "latest.yml" --dir meta
           ls -la parts meta
 
       - name: Verify the 4 parts
@@ -214,7 +216,7 @@ jobs:
           EXE: ${{ steps.names.outputs.exe }}
         run: |
           set -euo pipefail
-          gh release upload "${TAG}" "out/${EXE}"
+          gh release upload "${TAG}" "out/${EXE}" --repo "${GITHUB_REPOSITORY}"
           echo "Upload finished."
 
       - name: Verify exe asset on the release
